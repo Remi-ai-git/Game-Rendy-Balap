@@ -1,0 +1,18 @@
+{
+  "name": "RENDY MOTO X — Freestyle & Racing",
+  "short_name": "Rendy Moto X",
+  "description": "Game balap motor listrik freestyle & wheelie: 10 lokasi, lawan komputer atau 2 pemain, Training Land.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "lang": "id",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
