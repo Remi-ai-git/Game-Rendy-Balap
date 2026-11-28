@@ -200,6 +200,30 @@ input,select{user-select:text;-webkit-user-select:text}
 .ibox ol{text-align:left;margin:8px 0 4px;padding-left:20px}
 .ibox .ico{display:inline-block;border:1px solid #888;border-radius:4px;padding:0 4px}
 .ibox .help{font-size:14px;line-height:1.5}
+.fsStrip{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto;z-index:7}
+.fsStrip.hide{display:none}
+.fsb{min-width:clamp(64px,11vw,96px);height:clamp(38px,11vh,52px);border-radius:14px;background:rgba(0,0,0,.45);border:2px solid rgba(255,140,60,.7);color:#fff;font-weight:900;font-size:clamp(10px,2.6vh,13px);line-height:1.05;padding:3px 6px;text-shadow:0 1px 2px #000;display:flex;align-items:center;gap:5px;justify-content:center}
+.fsb i{font-style:normal;font-size:.85em;background:rgba(255,255,255,.2);border-radius:6px;padding:1px 5px}
+.fsStrip.air .fsb{border-color:#ffd23f;background:rgba(80,60,0,.45)}
+.fsb.down,.fsb.act{background:rgba(255,210,63,.55);transform:scale(.95)}
+#freestyle{flex-direction:column;background:#0d0f14}
+.fsTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.slot{font-size:12px;padding:6px 10px;border-radius:10px;background:#1a1d24;border:1px dashed var(--line);color:var(--mut)}
+.slot.on{border:1px solid var(--acc);color:#fff}
+.slot b{color:var(--acc2);margin-right:5px}
+.fshelp{margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fcard{position:relative;background:#1a1d24;border:2px solid transparent;border-radius:12px;padding:6px 8px 8px;text-align:left;display:flex;flex-direction:column}
+.fcard.on{border-color:var(--acc)}
+.fcard canvas{width:100%;height:84px}
+.fcard b{font-size:13px}
+.fcard .lv{color:var(--acc2);font-size:11px;letter-spacing:1px}
+.fcard em{font-style:normal;font-weight:800;color:#7cf29a;font-size:12px}
+.fcard small{font-size:10px;color:var(--mut);line-height:1.3;margin-top:2px}
+.fcard .num{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--acc);font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}
+.bcard.special{background:linear-gradient(135deg,#1a1408,#3a2a00);border-color:#ffc400;box-shadow:0 0 18px rgba(255,196,0,.35)}
+.bcard.special span{color:#ffd23f}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:#0d0f14;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;gap:12px}
 #rotate .ph{font-size:60px;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -215,10 +239,11 @@ input,select{user-select:text;-webkit-user-select:text}
     <div class="logo"><b>Rendy</b><span>Moto X</span></div>
     <div class="sub">Freestyle • Wheelie • Racing</div>
     <div class="menu">
-      <button class="mbtn pri" data-mode="ai"><i>🏁</i><div>Balap<small>91 lokasi • sampai 8 pembalap</small></div></button>
+      <button class="mbtn pri" data-mode="ai"><i>🏁</i><div>Balap<small>121 lokasi • 24 kota wisata dunia • sampai 8 pembalap</small></div></button>
       <button class="mbtn" data-mode="2p"><i>👥</i><div>2 Pemain (1 HP)<small>Layar dibagi atas–bawah</small></div></button>
       <button class="mbtn" data-mode="training"><i>🪂</i><div>Training Land<small>Bebas freestyle, terbang &amp; wheelie</small></div></button>
-      <button class="mbtn" id="titleGarage"><i>🔧</i><div>Garasi<small>122 motor listrik • 15 slot spare part • cat &amp; decal</small></div></button>
+      <button class="mbtn" id="titleGarage"><i>🔧</i><div>Garasi<small>148 motor listrik + Rendy Moto • 15 slot part • cat &amp; decal</small></div></button>
+      <button class="mbtn" id="titleFs"><i>🤸</i><div>Panel Freestyle<small>23 gaya udara &amp; darat • atur tombol trik cepat</small></div></button>
       <button class="mbtn" id="titleRoster"><i>👥</i><div>Pembalap &amp; Bot<small>Ganti nama P1 – P8 &amp; motor bot</small></div></button>
       <button class="mbtn" id="helpBtn"><i>❔</i><div>Cara Main</div></button>
     </div>
@@ -244,6 +269,18 @@ input,select{user-select:text;-webkit-user-select:text}
     <div class="sec" id="secDiff"><h3>Tingkat Kesulitan</h3><div class="chips" id="diff"></div></div>
   </div>
   <button class="go" id="goBtn">MULAI ▶</button>
+</section>
+
+<!-- PANEL FREESTYLE -->
+<section id="freestyle" class="screen">
+  <div class="ghead"><button class="back" id="fsBack">◀</button><h2>Panel Freestyle</h2><div class="chips" id="fsTabs"></div></div>
+  <div class="gpanel">
+    <div class="fsTop"><div class="slots" id="fsSlots"></div><button class="chip" id="fsStripTog"></button></div>
+    <div class="help fshelp">Pilih sampai <b>4 gaya</b> untuk tombol cepat (tombol 1–4 di layar / keyboard 1–4). Saat di udara tombol menampilkan gaya udara, saat di tanah gaya darat.
+      <b>Gaya udara</b>: tahan tombolnya minimal 0,4 detik (muncul ✓) lalu <b>lepas sebelum mendarat</b>. <b>Gaya darat</b>: tahan selama mau — poin dobel saat wheelie.
+      Rotasi: <b>◀ di udara = Backflip</b>, <b>▶ = Frontflip</b> (Double/Triple bonus besar). Gabungkan beberapa gaya dalam satu lompatan untuk bonus <b>Multi-Trik</b>, lalu rangkai lompatan untuk <b>COMBO</b> sampai x5.</div>
+    <div class="fgrid" id="fsGrid"></div>
+  </div>
 </section>
 
 <!-- ROSTER -->
@@ -276,6 +313,7 @@ input,select{user-select:text;-webkit-user-select:text}
     <button class="k brk" data-p="0" data-k="brake">REM</button>
     <button class="k gas" data-p="0" data-k="gas">GAS</button>
   </div>
+  <div class="fsStrip hide" id="fsStrip"><button class="fsb" data-s="0"></button><button class="fsb" data-s="1"></button><button class="fsb" data-s="2"></button><button class="fsb" data-s="3"></button></div>
   <div class="ctl left duo hide" id="d0">
     <button class="k gas" data-p="0" data-k="gas">GAS</button><button class="k brk" data-p="0" data-k="brake">REM</button>
     <button class="k" data-p="0" data-k="back">◀</button><button class="k" data-p="0" data-k="fwd">▶</button>
@@ -293,6 +331,7 @@ input,select{user-select:text;-webkit-user-select:text}
   <div class="box"><h2>Jeda</h2>
     <div class="menu">
       <button class="mbtn pri" id="resumeBtn"><i>▶</i>Lanjut</button>
+      <button class="mbtn" id="pauseFs"><i>🤸</i>Panel Freestyle</button>
       <button class="mbtn" id="restartBtn"><i>↻</i>Ulang dari Awal</button>
       <button class="mbtn" id="quitBtn"><i>⌂</i>Keluar ke Menu</button>
     </div>
@@ -320,7 +359,7 @@ input,select{user-select:text;-webkit-user-select:text}
       <b>⚡ TURBO</b>: energi terisi dari poin trik. Tahan ⚡ + GAS untuk tenaga ekstra.<br>
       <b>👥 Pembalap</b>: sampai 8 pembalap (1–2 manusia + bot). Nama awal P1–P8, bisa diganti di menu Pembalap atau layar persiapan.<br>
       <b>Lokasi spesial</b>: 🌋 lava & 🔵 api biru (jangan lama-lama di atasnya), ⚡ boost pad, 🟣 trampolin, 🪐 gravitasi planet, 🌬 angin, 🌫 kabut, versi Malam & Hujan. Ambil 🪙 koin & 🔋 baterai turbo di lintasan.<br>
-      <b>🔧 Garasi</b>: tiap pemain punya koin & garasi sendiri. Beli motor (122 model), ganti ban, kontroler, baterai, suspensi, gir, rem, velg, cat tiap bagian, decal & extra. Koin didapat dari balapan & trik. <b>🎁 Mode Bebas</b> membuka semuanya gratis.<br>
+      <b>🔧 Garasi</b>: tiap pemain punya koin & garasi sendiri. Beli motor (148 model, termasuk ★ Rendy Moto RM-1), ganti ban, kontroler, baterai, suspensi, gir, rem, velg, cat tiap bagian, decal & extra. Koin didapat dari balapan & trik. <b>🎁 Mode Bebas</b> membuka semuanya gratis.<br>
       <b>Permukaan</b>: tanah, pasir, lumpur, aspal, salju, es, oli & genangan punya grip berbeda — pilih ban yang cocok. Suspensi bisa <b>jebol</b> kalau mendarat terlalu keras.<br>
       <b>↺</b> taruh motor lagi kalau nyangkut.<br><br>
       <b>Keyboard</b> — 1 pemain: ↑ gas, ↓ rem, ← tarik, → dorong, Spasi trik, Shift/E turbo.<br>

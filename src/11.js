@@ -17,8 +17,8 @@ function chrome(g, a, b, w, base) {
   line(g, a, b, w, base || '#b8bec5'); line(g, a, b, w * 0.35, 'rgba(255,255,255,.55)');
 }
 const FORKCOL = Object.fromEntries(D.FORKS);
-const BAR = { light: [0.37, 0.64], pit: [0.35, 0.58], mx: [0.36, 0.74], enduro: [0.36, 0.74], trial: [0.36, 0.82], smoto: [0.38, 0.68], moped: [0.26, 0.76], scooter: [0.38, 0.8], sport: [0.46, 0.53], utility: [0.33, 0.7] };
-const HEAD = { light: [0.42, 0.44], pit: [0.4, 0.4], mx: [0.44, 0.5], enduro: [0.44, 0.5], trial: [0.44, 0.52], smoto: [0.44, 0.48], moped: [0.42, 0.5], scooter: [0.45, 0.55], sport: [0.46, 0.44], utility: [0.42, 0.46] };
+const BAR = { rendy: [0.37, 0.76], light: [0.37, 0.64], pit: [0.35, 0.58], mx: [0.36, 0.74], enduro: [0.36, 0.74], trial: [0.36, 0.82], smoto: [0.38, 0.68], moped: [0.26, 0.76], scooter: [0.38, 0.8], sport: [0.46, 0.53], utility: [0.33, 0.7] };
+const HEAD = { rendy: [0.45, 0.5], light: [0.42, 0.44], pit: [0.4, 0.4], mx: [0.44, 0.5], enduro: [0.44, 0.5], trial: [0.44, 0.52], smoto: [0.44, 0.48], moped: [0.42, 0.5], scooter: [0.45, 0.55], sport: [0.46, 0.44], utility: [0.42, 0.46] };
 
 function wheelDraw(g, cx, cy, rot, tire, rim, rimCol, t) {
   const R = C.GEO.R, fat = tire === 'fat' || tire === 'paddle';
@@ -66,6 +66,7 @@ const SHAPES = {
   utility: { main: [-0.5, 0.05, 0.4, 0.05, 0.42, 0.34, -0.48, 0.34], seat: [-0.78, 0.44, 0.08, 0.44, 0.08, 0.36, -0.78, 0.36], rf: [-0.6, 0.16, -0.96, 0.16, -0.96, 0.1, -0.6, 0.1], ff: [0.46, 0.1, 0.92, 0.08, 0.9, 0.03, 0.48, 0.04], fp: null }
 };
 SHAPES.enduro = SHAPES.mx;
+SHAPES.rendy = { main: [-0.05, 0.14, 0.32, -0.02, 0.62, 0.26, 0.52, 0.58, 0.18, 0.47, 0.0, 0.36], side: [-0.72, 0.16, -0.18, 0.18, -0.12, 0.43, -0.76, 0.41], seat: [-0.96, 0.49, 0.18, 0.51, 0.2, 0.42, -0.88, 0.4], rf: [-0.62, 0.38, -1.14, 0.58, -1.1, 0.51, -0.62, 0.32], ff: [0.5, 0.45, 1.06, 0.41, 1.02, 0.36, 0.52, 0.39], fp: [0.5, 0.53, 0.62, 0.51, 0.67, 0.86, 0.52, 0.88], batt: [-0.22, -0.2, 0.28, -0.16, 0.34, 0.2, -0.16, 0.24] };
 
 function decalDraw(g, shape, dec, acc, body, t) {
   if (!dec || dec === 'none') return;
@@ -73,7 +74,11 @@ function decalDraw(g, shape, dec, acc, body, t) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < shape.length; i += 2) { x0 = Math.min(x0, shape[i]); x1 = Math.max(x1, shape[i]); y0 = Math.min(y0, shape[i + 1]); y1 = Math.max(y1, shape[i + 1]); }
   const w = x1 - x0, h = y1 - y0;
   g.fillStyle = acc; g.strokeStyle = acc;
-  if (dec === 'stripes') { for (let k = 0; k < 2; k++) poly(g, [x0 + w * (0.25 + k * 0.22), y0 - 0.1, x0 + w * (0.36 + k * 0.22), y0 - 0.1, x0 + w * (0.2 + k * 0.22), y1 + 0.1, x0 + w * (0.09 + k * 0.22), y1 + 0.1]), g.fill(); }
+  if (dec === 'rendy') {
+    for (let k = 0; k < 3; k++) { const cx = x0 + w * (0.3 + k * 0.18); g.beginPath(); g.moveTo(cx, y0 - 0.1); g.lineTo(cx + 0.06, y0 + h * 0.5); g.lineTo(cx, y1 + 0.1); g.lineTo(cx + 0.03, y1 + 0.1); g.lineTo(cx + 0.09, y0 + h * 0.5); g.lineTo(cx + 0.03, y0 - 0.1); g.fill(); }
+    g.lineWidth = 0.012; g.beginPath(); g.moveTo(x0, y0 + h * 0.2); g.lineTo(x1, y0 + h * 0.32); g.stroke();
+  }
+  else if (dec === 'stripes') { for (let k = 0; k < 2; k++) poly(g, [x0 + w * (0.25 + k * 0.22), y0 - 0.1, x0 + w * (0.36 + k * 0.22), y0 - 0.1, x0 + w * (0.2 + k * 0.22), y1 + 0.1, x0 + w * (0.09 + k * 0.22), y1 + 0.1]), g.fill(); }
   else if (dec === 'flames') { g.beginPath(); g.moveTo(x1 + 0.1, y0); for (let i = 0; i <= 8; i++) { const xx = x1 - i * w / 8; g.quadraticCurveTo(xx - w / 16, y0 + h * (0.55 + 0.35 * ((i % 2) ? 1 : 0.3)), xx - w / 8, y0 + h * (i % 2 ? 0.25 : 0.45)); } g.lineTo(x0, y0 - 0.1); g.closePath(); g.fill(); g.fillStyle = '#ffd23f'; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x1, y0); for (let i = 0; i <= 6; i++) g.lineTo(x1 - i * w / 6, y0 + h * (i % 2 ? 0.3 : 0.12)); g.lineTo(x0, y0); g.fill(); g.globalAlpha = 1; }
   else if (dec === 'camo') { for (let i = 0; i < 9; i++) { g.fillStyle = i % 3 === 0 ? acc : i % 3 === 1 ? shade(body, 0.55) : shade(acc, 0.6); g.beginPath(); g.ellipse(x0 + C.hash(i, 3) * w, y0 + C.hash(i, 4) * h, 0.05 + C.hash(i, 5) * 0.07, 0.03 + C.hash(i, 6) * 0.04, C.hash(i, 7) * 3, 0, TAU); g.fill(); } }
   else if (dec === 'checker') { const q = 0.06; for (let i = 0; i * q < w + q; i++) for (let j = 0; j * q < h + q; j++) if ((i + j) % 2) g.fillRect(x0 + i * q, y0 + j * q, q, q); }
@@ -124,7 +129,8 @@ function drawMoto(g, spec, o) {
   else { panel(g, S.main, body); decalDraw(g, S.main, b.decal, acc, body); }
   if (S.side) { panel(g, S.side, body); decalDraw(g, S.side, b.decal, acc, body); }
   if (S.ff) panel(g, S.ff, body);
-  if (S.fp) { panel(g, S.fp, body); if (cat === 'enduro' || cat === 'smoto') { g.fillStyle = '#fffbe0'; g.beginPath(); g.ellipse((S.fp[0] + S.fp[4]) / 2 + 0.03, (S.fp[1] + S.fp[5]) / 2, 0.035, 0.07, 0, 0, TAU); g.fill(); } else { g.fillStyle = '#fff'; poly(g, [S.fp[0] + 0.04, S.fp[1] + 0.06, S.fp[2] - 0.02, S.fp[3] + 0.06, S.fp[4] - 0.02, S.fp[5] - 0.08, S.fp[6] + 0.04, S.fp[7] - 0.08]); g.fill(); } }
+  if (S.fp && cat === 'rendy') { panel(g, S.fp, body); g.fillStyle = '#fffbe0'; for (const yy of [0.62, 0.76]) { g.beginPath(); g.ellipse(0.6, yy, 0.035, 0.045, 0, 0, TAU); g.fill(); } g.fillStyle = acc; g.fillRect(0.53, 0.68, 0.11, 0.015); }
+  else if (S.fp) { panel(g, S.fp, body); if (cat === 'enduro' || cat === 'smoto') { g.fillStyle = '#fffbe0'; g.beginPath(); g.ellipse((S.fp[0] + S.fp[4]) / 2 + 0.03, (S.fp[1] + S.fp[5]) / 2, 0.035, 0.07, 0, 0, TAU); g.fill(); } else { g.fillStyle = '#fff'; poly(g, [S.fp[0] + 0.04, S.fp[1] + 0.06, S.fp[2] - 0.02, S.fp[3] + 0.06, S.fp[4] - 0.02, S.fp[5] - 0.08, S.fp[6] + 0.04, S.fp[7] - 0.08]); g.fill(); } }
   if (cat === 'moped') { g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(0.58, 0.56, 0.07, 0, TAU); g.fill(); g.strokeStyle = '#999'; g.lineWidth = 0.02; g.stroke(); }
   if (cat === 'utility') { g.strokeStyle = '#555'; g.lineWidth = 0.02; g.strokeRect(0.42, 0.42, 0.34, 0.12); g.fillStyle = '#fffbe0'; g.fillRect(0.56, 0.3, 0.06, 0.1); }
   if (X.rocket) { for (const yy of [0.02, 0.16]) { const rg = g.createLinearGradient(0, yy + 0.05, 0, yy - 0.05); rg.addColorStop(0, '#e6e9ed'); rg.addColorStop(1, '#5d636b'); g.fillStyle = rg; g.fillRect(-0.98, yy - 0.045, 0.42, 0.09); g.fillStyle = acc; g.fillRect(-0.62, yy - 0.05, 0.06, 0.1); g.fillStyle = '#333'; g.fillRect(-1.02, yy - 0.035, 0.05, 0.07);
@@ -136,10 +142,20 @@ function drawMoto(g, spec, o) {
   const tl = cat === 'mx' || cat === 'enduro' ? [-1.08, 0.5] : cat === 'sport' ? [-1.0, 0.5] : cat === 'scooter' ? [-1.0, 0.24] : cat === 'moped' ? [-0.9, 0.24] : [-1.02, 0.4];
   if (cat !== 'mx') { g.fillStyle = o.brake ? '#ff2a2a' : '#a01818'; g.fillRect(tl[0] - 0.03, tl[1] - 0.025, 0.06, 0.05); if (o.night) { g.fillStyle = o.brake ? 'rgba(255,40,40,.45)' : 'rgba(255,40,40,.2)'; g.beginPath(); g.arc(tl[0], tl[1], o.brake ? 0.35 : 0.2, 0, TAU); g.fill(); } }
   // papan nomor
-  if (X.plate && (S.side || S.main)) {
+  if (X.plate && cat !== 'rendy' && (S.side || S.main)) {
     const sp = S.side || S.main, cx = (sp[0] + sp[2] + sp[4] + sp[6]) / 4, cy = (sp[1] + sp[3] + sp[5] + sp[7]) / 4;
     g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.ellipse(cx, cy, 0.13, 0.085, 0, 0, TAU); g.fill();
     g.save(); g.translate(cx, cy); g.scale(1, -1); g.fillStyle = '#111'; g.font = '900 0.13px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(b.number || 7), 0, 0.005); g.restore();
+  }
+  if (cat === 'rendy') {
+    // strip LED berdenyut, emblem & tulisan RENDY MOTO
+    g.save(); g.globalCompositeOperation = 'lighter'; const pl = 0.55 + 0.45 * Math.sin(t * 4);
+    g.strokeStyle = rgba(acc, 0.35 + 0.4 * pl); g.lineWidth = 0.03; g.beginPath(); g.moveTo(S.main[0], S.main[1]); g.lineTo(S.main[2], S.main[3]); g.lineTo(S.main[4], S.main[5]); g.stroke();
+    g.beginPath(); g.moveTo(S.rf[0], S.rf[1]); g.lineTo(S.rf[2], S.rf[3]); g.stroke(); g.restore();
+    const sp = S.side, cx = (sp[0] + sp[2] + sp[4] + sp[6]) / 4, cy = (sp[1] + sp[3] + sp[5] + sp[7]) / 4;
+    g.save(); g.translate(cx, cy + 0.02); g.scale(1, -1); g.fillStyle = acc; g.font = 'italic 900 0.085px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RENDY MOTO', 0, 0); g.restore();
+    const ex = 0.24, ey = 0.26; g.fillStyle = '#0b0b0d'; g.beginPath(); g.arc(ex, ey, 0.065, 0, TAU); g.fill(); g.strokeStyle = acc; g.lineWidth = 0.015; g.stroke();
+    g.save(); g.translate(ex, ey); g.scale(1, -1); g.fillStyle = acc; g.font = '900 0.07px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RM', 0, 0.004); g.restore();
   }
   // stang & handguard
   line(g, hd, bar, 0.035, '#222'); line(g, [bar[0] - 0.04, bar[1]], [bar[0] + 0.04, bar[1] + 0.01], 0.055, '#111');
@@ -164,17 +180,34 @@ const BASES = {
 };
 const BACK = { kn: [-0.06, 0], hp: [-0.16, -0.02], sh: [-0.26, -0.06], el: [-0.12, 0], hd: [-0.28, -0.06] };
 const FWD = { kn: [0.05, 0], hp: [0.1, 0.03], sh: [0.16, -0.04], el: [0.08, -0.04], hd: [0.17, -0.05] };
-const POSE = [
-  { ft: [-1.05, 1.05], kn: [-0.7, 0.98], hp: [-0.35, 0.92], sh: [0.1, 0.95], el: [0.28, 0.8], ha: [0.37, 0.62], hd: [0.28, 1.1] },
-  { ft: [0.62, 1.0], kn: [0.32, 0.95], hp: [-0.12, 0.6], sh: [-0.02, 1.05], el: [0.2, 0.84], ha: [0.37, 0.62], hd: [0.06, 1.26] },
-  { ft: [-0.85, 0.95], kn: [-0.45, 0.8], hp: [-0.1, 0.62], sh: [0.15, 1.02], el: [0.3, 0.84], ha: [0.37, 0.62], hd: [0.26, 1.2] },
-  { ft: [0.36, 0.64], kn: [0.28, 0.98], hp: [0.15, 1.35], sh: [0.08, 1.85], el: [-0.12, 2.02], ha: [-0.3, 2.15], hd: [0.13, 2.04] },
-  { ft: [0.02, -0.1], kn: [0.2, 0.32], hp: [-0.16, 0.6], sh: [0.05, 1.05], el: [-0.15, 1.25], ha: [-0.35, 1.42], hd: [0.13, 1.25] }
-];
+// sendi pembalap tiap gaya (koordinat motor, meter): ft kaki, kn lutut, hp pinggul, sh bahu, el siku, ha tangan, hd kepala
+const POSEJ = {
+  superman: { ft: [-1.05, 1.05], kn: [-0.7, 0.98], hp: [-0.35, 0.92], sh: [0.1, 0.95], el: [0.28, 0.8], ha: [0.37, 0.62], hd: [0.28, 1.1] },
+  heelclicker: { ft: [0.62, 1.0], kn: [0.32, 0.95], hp: [-0.12, 0.6], sh: [-0.02, 1.05], el: [0.2, 0.84], ha: [0.37, 0.62], hd: [0.06, 1.26] },
+  nacnac: { ft: [-0.85, 0.95], kn: [-0.45, 0.8], hp: [-0.1, 0.62], sh: [0.15, 1.02], el: [0.3, 0.84], ha: [0.37, 0.62], hd: [0.26, 1.2] },
+  cliffhanger: { ft: [0.36, 0.64], kn: [0.28, 0.98], hp: [0.15, 1.35], sh: [0.08, 1.85], el: [-0.12, 2.02], ha: [-0.3, 2.15], hd: [0.13, 2.04] },
+  nohander: { ft: [0.02, -0.1], kn: [0.2, 0.32], hp: [-0.16, 0.6], sh: [0.05, 1.05], el: [-0.15, 1.25], ha: [-0.35, 1.42], hd: [0.13, 1.25] },
+  cancan: { ft: [0.72, 0.5], kn: [0.38, 0.62], hp: [-0.14, 0.6], sh: [0.1, 1.02], el: [0.3, 0.84], ha: [0.37, 0.62], hd: [0.22, 1.2] },
+  seatgrab: { ft: [-1.1, 1.15], kn: [-0.75, 1.05], hp: [-0.4, 0.98], sh: [0.05, 0.92], el: [-0.15, 0.62], ha: [-0.4, 0.42], hd: [0.25, 1.02] },
+  lazyboy: { ft: [0.42, 0.58], kn: [0.18, 0.62], hp: [-0.32, 0.5], sh: [-0.85, 0.72], el: [-1.05, 0.98], ha: [-1.12, 1.28], hd: [-1.02, 0.88] },
+  kod: { ft: [0.08, 2.75], kn: [0.14, 2.28], hp: [0.2, 1.8], sh: [0.3, 1.15], el: [0.36, 0.9], ha: [0.37, 0.62], hd: [0.45, 1.22] },
+  hart: { ft: [0.0, 2.1], kn: [-0.05, 1.6], hp: [-0.1, 1.1], sh: [0.15, 0.95], el: [0.28, 0.8], ha: [0.37, 0.62], hd: [0.32, 1.08] },
+  tsunami: { ft: [1.3, 1.95], kn: [0.92, 1.82], hp: [0.52, 1.5], sh: [0.36, 1.02], el: [0.37, 0.82], ha: [0.37, 0.62], hd: [0.56, 0.95] },
+  indian: { ft: [-0.95, 1.38], kn: [-0.62, 1.16], hp: [-0.3, 0.95], sh: [0.12, 0.95], el: [0.28, 0.8], ha: [0.37, 0.62], hd: [0.3, 1.1] },
+  rocksolid: { ft: [-1.15, 1.32], kn: [-0.72, 1.32], hp: [-0.3, 1.25], sh: [0.15, 1.08], el: [0.3, 0.86], ha: [0.37, 0.62], hd: [0.36, 1.2] },
+  barhop: { ft: [0.78, 0.78], kn: [0.56, 1.02], hp: [0.1, 0.96], sh: [0.04, 1.28], el: [0.26, 1.0], ha: [0.37, 0.62], hd: [0.16, 1.45] },
+  deadbody: { ft: [-1.1, 0.98], kn: [-0.75, 1.02], hp: [-0.36, 0.98], sh: [0.1, 1.02], el: [0.3, 0.82], ha: [0.37, 0.62], hd: [0.32, 1.06] },
+  seatstand: { ft: [-0.26, 0.42], kn: [-0.18, 0.86], hp: [-0.14, 1.3], sh: [0.05, 1.82], el: [0.25, 1.25], ha: [0.37, 0.62], hd: [0.12, 2.0] },
+  highchair: { ft: [0.62, 0.74], kn: [0.34, 0.72], hp: [-0.26, 0.46], sh: [-0.24, 1.04], el: [0.04, 0.84], ha: [0.37, 0.62], hd: [-0.14, 1.24] },
+  nohandride: { ft: [0.02, -0.1], kn: [0.2, 0.32], hp: [-0.16, 0.6], sh: [0.05, 1.05], el: [-0.15, 1.25], ha: [-0.35, 1.42], hd: [0.13, 1.25] },
+  surfing: { ft: [-0.45, 0.42], kn: [-0.36, 0.9], hp: [-0.3, 1.3], sh: [-0.2, 1.8], el: [-0.5, 1.9], ha: [-0.78, 2.0], hd: [-0.14, 2.0] },
+  cancanride: { ft: [0.72, 0.5], kn: [0.38, 0.62], hp: [-0.14, 0.6], sh: [0.1, 1.02], el: [0.3, 0.84], ha: [0.37, 0.62], hd: [0.22, 1.2] },
+  coaster: { ft: [0.02, -0.06], kn: [-0.18, 0.5], hp: [-0.72, 0.5], sh: [-0.6, 1.04], el: [-0.1, 0.86], ha: [0.37, 0.62], hd: [-0.5, 1.24] }
+};
 const TUMBLE = { ft: [-0.5, -0.35], kn: [-0.1, -0.25], hp: [-0.25, 0.05], sh: [0.15, 0.3], el: [0.35, 0.1], ha: [0.55, 0.2], hd: [0.32, 0.45] };
 function baseFor(cat) { return cat === 'scooter' || cat === 'moped' || cat === 'utility' ? 'sit' : cat === 'sport' ? 'tuck' : 'stand'; }
 function riderJoints(b, cat) {
-  const J = {}, base = BASES[baseFor(cat)], lb = Math.max(0, -(b.lean || 0)), lf = Math.max(0, b.lean || 0), pa = b.poseAnim || 0, P = POSE[b.pose >= 0 ? b.pose : (b.lastPose || 0)];
+  const J = {}, base = BASES[baseFor(cat)], lb = Math.max(0, -(b.lean || 0)), lf = Math.max(0, b.lean || 0), pa = b.poseAnim || 0, tr = C.TRICKS[b.lastPose || 0], P = POSEJ[tr ? tr.id : 'superman'] || POSEJ.superman;
   const bar = BAR[cat] || BAR.light, dh = [bar[0] - 0.37, bar[1] - 0.62];
   for (const k in base) {
     let x = base[k][0], y = base[k][1];

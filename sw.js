@@ -1,4 +1,4 @@
-const CACHE = 'rmx-v5';
+const CACHE = 'rmx-v6';
 const FILES = ['./', './index.html', './data.js', './tracks.js', './core.js', './game.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

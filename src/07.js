@@ -18,12 +18,12 @@ function startRace(mode) {
   const racers = [], humans = []; let gi = 0;
   const nTot = mode === 'training' ? 1 : humanSlots().length + Math.min(cfg.ai, MAXR - humanSlots().length), grid = Array.from({ length: nTot }, (_, k) => k).sort(() => Math.random() - 0.5);
   const sx = () => mode === 'training' ? 12 : -3 - grid[gi++] * 3.4;
-  hs.forEach((sid, i) => { const sp = specOf(sid); const b = new C.Bike({ spec: sp, terrain: T, track: trk, name: nameOf(sid), color: sp.build.paint.jersey, assist: cfg.assist, x: sx() }); b.hid = i; b.sid = sid; racers.push(b); humans.push(b); });
+  hs.forEach((sid, i) => { const sp = specOf(sid); const b = new C.Bike({ spec: sp, terrain: T, track: trk, name: nameOf(sid), color: sp.build.paint.jersey, assist: cfg.assist, x: sx(), airList: fsList(true).length ? fsList(true) : null, groundList: fsList(false).length ? fsList(false) : null }); b.hid = i; b.sid = sid; racers.push(b); humans.push(b); });
   if (mode !== 'training') {
     const bots = SLOTS.filter(s => !hs.includes(s)).slice(0, cfg.ai), sk = [0.8, 0.9, 1.0], pk = specOf(hs[0]).kmh;
     bots.forEach((sid, i) => {
       const asp = slot(sid).botBike === 'garage' ? specOf(sid) : aiSpec(pk, trk, cfg.diff, i);
-      const b = new C.Bike({ spec: asp, terrain: T, track: trk, name: nameOf(sid), color: asp.build.paint.jersey, isAI: true, skill: Math.min(1, sk[cfg.diff] + Math.random() * 0.05), assist: false, aiTricks: cfg.diff > 0 && Math.random() < 0.7, x: sx() });
+      const b = new C.Bike({ spec: asp, terrain: T, track: trk, name: nameOf(sid), color: asp.build.paint.jersey, airList: C.AIR_IDX.slice().sort(() => Math.random() - 0.5).slice(0, 6), isAI: true, skill: Math.min(1, sk[cfg.diff] + Math.random() * 0.05), assist: false, aiTricks: cfg.diff > 0 && Math.random() < 0.7, x: sx() });
       b.sid = sid; racers.push(b);
     });
   }
@@ -34,7 +34,7 @@ function startRace(mode) {
   $('#c0l').classList.toggle('hide', two); $('#c0r').classList.toggle('hide', two); $('#d0').classList.toggle('hide', !two); $('#d1').classList.toggle('hide', !two);
   for (const t of touch) for (const k in t) t[k] = 0;
   $$('.k').forEach(k => k.classList.remove('down'));
-  show('hud');
+  show('hud'); stripMode = ''; updateStrip(true);
 }
 function collectPicks(R, b) {
   const T = R.T, L = T.L, rad = b.spec.magnet ? 3.4 : 1.5, li = Math.floor(b.x / L), set = R.got[b.hid];
@@ -79,6 +79,7 @@ function tick(h) {
   const lead = R.humans.length ? Math.max(...R.humans.map(b => b.x)) : 0;
   for (const b of R.racers) {
     let inp = b.hid != null ? getInput(b.hid) : C.aiControl(b);
+    if (inp.slot != null) { const airborne = !(b.rC || b.fC || b.scrapeC), lst = fsList(airborne); inp.trickId = lst[inp.slot] != null ? lst[inp.slot] : -1; }
     if (R.state === 'countdown') inp = { gas: 0, brake: 1, lean: inp.lean, trick: false };
     if (b.hid != null && !b.crashed) collectPicks(R, b);
     if (b.finished && b.hid != null && R.mode !== 'training') inp = { gas: 0, brake: 0.4, lean: C.aiControl(b).lean, trick: false };
@@ -91,7 +92,6 @@ function tick(h) {
     if (!wasCrash && b.crashed) { burst(b, 26, 1); if (b.hid != null) { shake(b, 1); buzz(180); } }
     b.heat = clamp((b.heat || 0) + (b.scraping ? h * 2.2 : -h * 0.8), 0, 1);
     if (b.rC && !b.crashed && b.gas > 0.5 && Math.random() < 0.25) dust(b);
-    if (b.pose >= 0) b.lastPose = b.pose;
     if (R.laps && R.state === 'go' && !b.finished) {
       const li = Math.floor(b.x / L);
       if (li > b.lapIdx) {

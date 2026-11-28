@@ -103,7 +103,7 @@ function composeScene(v, cam, u, hz, trk) {
         ctx.fillStyle = L.col; ctx.fillRect(v.x, base - 2 * u, v.w, v.h);
         rep(off, sp, v, (x, i) => treeAt(L.kind, x + C.hash(i, 3) * sp * 0.5, base + Math.sin(i * 1.7) * 3 * u, s * (0.8 + C.hash(i, 4) * 0.5), L.col, i));
         break; }
-      case 'struct': rep(off, (L.kind === 'windmill' ? 300 : L.kind === 'crystals' ? 420 : 700) * u, v, (x, i) => structAt(L.kind, x + 100 * u, base + 8 * u, u, L.col, i)); break;
+      case 'struct': if (L.big) { const per = 1400 * u; rep(off + (L.off || 0) * per, per, v, (x, i) => landmarkAt(L.kind, x + 420 * u, base + 8 * u, u, L.col, i, trk)); } else rep(off, (L.kind === 'windmill' ? 300 : L.kind === 'crystals' ? 420 : 700) * u, v, (x, i) => structAt(L.kind, x + 100 * u, base + 8 * u, u, L.col, i)); break;
       case 'tulips': { const cs = ['#ff3b30', '#ffcc00', '#ff6fa8', '#bf5af2', '#ff9500']; rep(off, 120 * u, v, (x, i) => { ctx.fillStyle = cs[((i % 5) + 5) % 5]; ctx.fillRect(x, base + 10 * u, 118 * u, 20 * u); ctx.fillStyle = 'rgba(40,120,40,.6)'; for (let k = 0; k < 8; k++) ctx.fillRect(x + k * 15 * u, base + 10 * u, 2 * u, 20 * u); }); ctx.fillStyle = '#4f8a3a'; ctx.fillRect(v.x, base + 30 * u, v.w, v.h); break; }
       case 'floaters': rep(off, (360 - d * 120) * u, v, (x, i) => { const y = base - (60 + C.hash(i, 3) * 90 - d * 40) * u + Math.sin(T0 * 0.7 + i) * 6 * u, w = (50 + C.hash(i, 4) * 50) * u * (0.7 + d);
         ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w * 0.2, y + w * 0.9); ctx.fill(); ctx.fillStyle = '#6fb84a'; ctx.beginPath(); ctx.ellipse(x, y, w, 8 * u, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(x - w, y - 1, w * 2, 4 * u);

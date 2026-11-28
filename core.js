@@ -9,7 +9,7 @@ function wrapA(a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Mat
 function ease(a, b, t) { return a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1))); }
 
 /* ---------- LOKASI ---------- */
-const SURF_PHYS = { rock: [1.08, 0.08], salt: [1.06, 0.03], lava: [0.85, 0.9], bluefire: [0.85, 0.9], boost: [1.1, 0.02], bounce: [1.0, 0.04], dirt: [1, 0.06], sand: [0.82, 0.32], mud: [0.66, 0.26], asphalt: [1.12, 0.03], snow: [0.76, 0.12], ice: [0.3, 0.02], moon: [0.95, 0.06], grass: [1.02, 0.05], water: [0.74, 0.55], oil: [0.36, 0.03] };
+const SURF_PHYS = { cobble: [1.0, 0.07], rock: [1.08, 0.08], salt: [1.06, 0.03], lava: [0.85, 0.9], bluefire: [0.85, 0.9], boost: [1.1, 0.02], bounce: [1.0, 0.04], dirt: [1, 0.06], sand: [0.82, 0.32], mud: [0.66, 0.26], asphalt: [1.12, 0.03], snow: [0.76, 0.12], ice: [0.3, 0.02], moon: [0.95, 0.06], grass: [1.02, 0.05], water: [0.74, 0.55], oil: [0.36, 0.03] };
 const GT = (typeof window !== 'undefined' && window.GameTracks) || (typeof require !== 'undefined' ? require('./tracks.js') : null);
 const TRACKS = GT.TRACKS, TRAINING = GT.TRAINING;
 function windAt(trk, t) { return trk.wind ? trk.wind * (0.65 * Math.sin(t * 0.23) + 0.35 * Math.sin(t * 0.71 + 1.3)) : 0; }
@@ -106,7 +106,34 @@ function valley(Dp, W) { return { len: W, f(u) { const s = Math.sin(Math.PI * u 
 
 /* ---------- FISIKA MOTOR ---------- */
 const GEO = { scrape: [-1.3, -0.12], wr: [-0.62, -0.38], wf: [0.68, -0.38], R: 0.34, head: [-0.1, 1.12], torso: [0.0, 0.62], bar: [0.38, 0.58] };
-const POSES = ['Superman', 'Heel Clicker', 'Nac-Nac', 'Cliffhanger', 'No Hander'];
+// Daftar gaya freestyle. air=true: di udara (lepas sebelum mendarat!), air=false: di darat
+const TRICKS = [
+  { id: 'superman', name: 'Superman', air: true, pts: 400, lv: 2, desc: 'Kaki lepas dari motor, tubuh lurus ke belakang seperti terbang.' },
+  { id: 'heelclicker', name: 'Heel Clicker', air: true, pts: 380, lv: 2, desc: 'Kedua kaki diangkat melewati stang lalu tumit diadu.' },
+  { id: 'nacnac', name: 'Nac-Nac', air: true, pts: 380, lv: 2, desc: 'Satu kaki diayun ke belakang melewati jok.' },
+  { id: 'cliffhanger', name: 'Cliffhanger', air: true, pts: 600, lv: 4, desc: 'Kaki dikait di stang, badan berdiri tinggi, tangan lepas.' },
+  { id: 'nohander', name: 'No Hander', air: true, pts: 350, lv: 1, desc: 'Kedua tangan lepas dari stang dan direntangkan.' },
+  { id: 'cancan', name: 'Can-Can', air: true, pts: 360, lv: 2, desc: 'Satu kaki diayun ke depan melewati motor.' },
+  { id: 'seatgrab', name: 'Superman Seat Grab', air: true, pts: 520, lv: 3, desc: 'Superman sambil satu tangan memegang jok.' },
+  { id: 'lazyboy', name: 'Lazy Boy', air: true, pts: 650, lv: 4, desc: 'Rebahan di jok, kaki di stang, tangan ke atas kepala.' },
+  { id: 'kod', name: 'Kiss of Death', air: true, pts: 800, lv: 5, desc: 'Handstand vertikal di atas stang, kaki menunjuk ke langit.' },
+  { id: 'hart', name: 'Hart Attack', air: true, pts: 700, lv: 4, desc: 'Superman dengan kaki lurus ke atas.' },
+  { id: 'tsunami', name: 'Tsunami', air: true, pts: 850, lv: 5, desc: 'Handstand condong ke depan melewati stang.' },
+  { id: 'indian', name: 'Indian Air', air: true, pts: 600, lv: 3, desc: 'Superman sambil kaki menggunting di udara.' },
+  { id: 'rocksolid', name: 'Rock Solid', air: true, pts: 900, lv: 5, desc: 'Seluruh badan lepas dari motor, hanya tangan di stang.' },
+  { id: 'barhop', name: 'Bar Hop', air: true, pts: 550, lv: 3, desc: 'Kedua kaki dimasukkan di antara lengan, melewati stang.' },
+  { id: 'deadbody', name: 'Dead Body', air: true, pts: 750, lv: 4, desc: 'Tubuh rebah lurus menghadap langit di atas motor.' },
+  { id: 'hop', name: 'Bunny Hop', air: false, kind: 'hop', pts: 100, lv: 1, desc: 'Lompat kecil di tanah tanpa ramp. Bisa dirangkai dengan trik udara.' },
+  { id: 'burnout', name: 'Burnout', air: false, kind: 'burnout', pts: 80, lv: 1, desc: 'Rem depan dikunci, ban belakang berputar di tempat. Tahan saat pelan.' },
+  { id: 'seatstand', name: 'Seat Stander', air: false, kind: 'pose', pts: 150, lv: 3, desc: 'Berdiri di atas jok sambil melaju. Poin 2x saat wheelie.' },
+  { id: 'highchair', name: 'High Chair', air: false, kind: 'pose', pts: 140, lv: 3, desc: 'Duduk dengan kaki di atas stang. Poin 2x saat wheelie.' },
+  { id: 'nohandride', name: 'No Hand Ride', air: false, kind: 'pose', pts: 100, lv: 2, desc: 'Lepas tangan sambil melaju. Poin 2x saat wheelie.' },
+  { id: 'surfing', name: 'Surfing', air: false, kind: 'pose', pts: 160, lv: 4, desc: 'Berdiri menyamping di jok seperti berselancar.' },
+  { id: 'cancanride', name: 'Can-Can Ride', air: false, kind: 'pose', pts: 110, lv: 2, desc: 'Satu kaki diayun ke depan sambil melaju.' },
+  { id: 'coaster', name: 'Coaster', air: false, kind: 'pose', pts: 130, lv: 2, desc: 'Duduk jauh di belakang jok. Paling seru saat wheelie panjang.' }
+];
+const POSES = TRICKS.map(t => t.name);
+const AIR_IDX = TRICKS.map((t, i) => t.air ? i : -1).filter(i => i >= 0), GROUND_IDX = TRICKS.map((t, i) => t.air ? -1 : i).filter(i => i >= 0);
 const K = 2600, CD = 55, INERTIA = 0.42;
 const GD = (typeof window !== 'undefined' && window.GameData) || (typeof require !== 'undefined' ? require('./data.js') : null);
 const TIRES = GD ? GD.TIRE_GRIP : { std: {} }, TROLL = GD ? GD.TIRE_ROLL : {};
@@ -116,7 +143,7 @@ function Bike(o) {
   this.spec = o.spec; this.T = o.terrain; this.trk = o.track; this.name = o.name; this.color = o.color || o.spec.color;
   this.isAI = !!o.isAI; this.skill = o.skill || 0.9; this.assist = o.assist !== false; this.aiTricks = !!o.aiTricks;
   this.score = 0; this.events = []; this.lapTimes = []; this.finished = false; this.finishTime = 0; this.lapIdx = 0; this.lapStart = 0;
-  this.wheelRot = [0, 0]; this.comp = [0, 0]; this.scrapeOn = o.scrape != null ? !!o.scrape : !!o.spec.scrape; this.surf = 'dirt'; this.turbo = 0.35; this.turboOn = false; this.combo = 0; this.lastAward = -99; this.clock = 0; this.scrapeBest = 0; this.boost = 1; this.nextPose = 0; this.crashes = 0; this.bestCombo = 0; this.maxAir = 0;
+  this.wheelRot = [0, 0]; this.comp = [0, 0]; this.scrapeOn = o.scrape != null ? !!o.scrape : !!o.spec.scrape; this.surf = 'dirt'; this.turbo = 0.35; this.turboOn = false; this.combo = 0; this.lastAward = -99; this.clock = 0; this.scrapeBest = 0; this.boost = 1; this.nextPose = 0; this.airList = o.airList || AIR_IDX.slice(0, 5); this.groundList = o.groundList || GROUND_IDX.slice(0, 4); this.cycA = 0; this.cycG = 0; this.gpose = -1; this.crashes = 0; this.bestCombo = 0; this.maxAir = 0;
   this.reset(o.x || 0);
 }
 Bike.prototype.reset = function (x, v0) {
@@ -124,7 +151,7 @@ Bike.prototype.reset = function (x, v0) {
   const ca = Math.cos(this.a), sa = Math.sin(this.a); let y = -1e9;
   for (const o of [GEO.wr, GEO.wf]) { const ox = o[0] * ca - o[1] * sa, oy = o[0] * sa + o[1] * ca; y = Math.max(y, T.height(x + ox) + GEO.R - oy + 0.02); }
   this.y = y; this.vx = (v0 || 0) * ca; this.vy = (v0 || 0) * sa; this.w = 0;
-  this.crashed = false; this.crashT = 0; this.air = 0; this.rot = 0; this.pose = -1; this.poseT = 0; this.poseAnim = 0; this.tricksDone = [];
+  this.crashed = false; this.crashT = 0; this.air = 0; this.rot = 0; this.pose = -1; this.poseT = 0; this.poseAnim = 0; this.tricksDone = []; this.gpose = -1; this.gposeT = 0; this.gposeW = 0; this.hopped = false; this.hopCd = 0; this.burnout = false;
   this.wheelieT = 0; this.stoppieT = 0; this.scrapeT = 0; this.scraping = false; this.scrapeC = false; this.rC = this.fC = true; this.pending = null; this.rider = null; this.invuln = 0.8; this.prevTrick = false;
   this.gas = 0; this.lean = 0;
 };
@@ -172,8 +199,9 @@ Bike.prototype.step = function (dt, inp) {
     if (sf === 'boost' && wi === 0) boostHit = true;
     if (sf === 'bounce' && vn < -1.2 && !(this.bounceCd > 0) && !this.crashed) { const k = 5.5 + Math.min(14, -vn * 0.85); this.vx += c.nx * k; this.vy += c.ny * k; this.bounceCd = 0.35; this.events.push({ text: '', pts: 0, type: 'bounce' }); }
     let Ft = 0;
-    if (wi === 1 && gas > 0 && s.drive2) Ft += gas * s.accel * 0.45 * Math.max(0, 1 - vt / (s.vmax * this.boost));
-    if (wi === 0 && gas > 0) { const tb = this.turboOn ? 1 + 0.3 * (s.turboPow || 1) : 1; Ft += gas * s.accel * (this.turboOn ? 1 + 0.55 * (s.turboPow || 1) : 1) * Math.max(0, 1 - vt / (s.vmax * this.boost * tb)); }
+    if (this.burnout) { Ft = -clamp(vt * 8, -1e9, 1e9); if (wi === 0) this.wheelRot[0] -= 45 * dt; }
+    else if (wi === 1 && gas > 0 && s.drive2) Ft += gas * s.accel * 0.45 * Math.max(0, 1 - vt / (s.vmax * this.boost));
+    if (!this.burnout && wi === 0 && gas > 0) { const tb = this.turboOn ? 1 + 0.3 * (s.turboPow || 1) : 1; Ft += gas * s.accel * (this.turboOn ? 1 + 0.55 * (s.turboPow || 1) : 1) * Math.max(0, 1 - vt / (s.vmax * this.boost * tb)); }
     if (brake > 0) { if (vt > 0.5) Ft -= brake * s.brake * 0.5; else if (wi === 0 && vt > -4) Ft -= brake * 3.5; }
     Ft -= vt * SP[1] * (TROLL[tire] || 1) * 0.5;
     const lim = 1.6 * SP[0] * (TG[sf] || 1) * s.grip * Fn; if (Ft > lim) Ft = lim; else if (Ft < -lim) Ft = -lim;
@@ -227,15 +255,33 @@ Bike.prototype.step = function (dt, inp) {
   if (this.lavaT > 1.3) { this.lavaT = 0; this.crash(this.surf === 'bluefire' ? 'Terbakar api biru!' : 'Terbakar lava!'); return; }
   const sp = Math.hypot(this.vx, this.vy);
   if (this.isAI && !this.lockAI) { if (sp < 1.2) { this.stuckT = (this.stuckT || 0) + dt; if (this.stuckT > 2.5) { this.stuckT = 0; this.reset(this.x + 14, 8); return; } } else this.stuckT = 0; }
-  // trik (pose) di udara
-  if (inp.trick && !this.prevTrick && !grounded && this.air > 0.12) { this.pose = this.nextPose; this.nextPose = (this.nextPose + 1) % POSES.length; this.poseT = 0; }
-  if (!inp.trick && this.pose >= 0) { if (this.poseT >= 0.4) this.tricksDone.push(POSES[this.pose]); this.pose = -1; }
+  // gaya freestyle: pilih trik (dari tombol cepat atau putaran daftar)
+  if (this.hopCd > 0) this.hopCd -= dt;
+  const pressed = inp.trick && !this.prevTrick;
+  let tid = inp.trickId;
+  if (pressed && (tid == null || tid < 0)) { const lst = grounded ? this.groundList : this.airList; if (lst && lst.length) { tid = grounded ? lst[this.cycG++ % lst.length] : lst[this.cycA++ % lst.length]; } }
+  if (pressed) this.want = (tid != null && TRICKS[tid]) ? tid : null;
+  if (!inp.trick) this.want = null;
+  if (this.want != null && this.pose < 0 && this.gpose < 0) {
+    const tr = TRICKS[this.want];
+    if (tr.air && !grounded && this.air > 0.12) { this.pose = this.want; this.poseT = 0; this.want = null; }
+    else if (!tr.air && grounded) {
+      if (tr.kind === 'hop') { if (!(this.hopCd > 0) && (rC || fC)) { this.vx -= sa * 1.2; this.vy += 5.4; this.hopCd = 0.7; this.hopped = true; this.want = null; } }
+      else { this.gpose = this.want; this.gposeT = 0; this.gposeW = 0; this.want = null; }
+    }
+  }
+  if (!inp.trick && this.pose >= 0) { if (this.poseT >= 0.4) this.tricksDone.push(this.pose); this.pose = -1; }
+  if (this.gpose >= 0 && (!inp.trick || !grounded)) this.endGround();
   this.prevTrick = !!inp.trick;
-  if (this.pose >= 0) { this.poseT += dt; this.poseAnim = Math.min(1, this.poseAnim + dt * 6); } else this.poseAnim = Math.max(0, this.poseAnim - dt * 6);
+  if (this.pose >= 0) this.poseT += dt;
+  if (this.gpose >= 0) { const tr = TRICKS[this.gpose]; if (tr.kind === 'burnout' ? sp < 5 : sp > 2) this.gposeT += dt; if (rC && !fC) this.gposeW += dt; }
+  this.burnout = this.gpose >= 0 && TRICKS[this.gpose].kind === 'burnout' && grounded && sp < 5;
+  const act = this.pose >= 0 ? this.pose : (this.gpose >= 0 && TRICKS[this.gpose].kind === 'pose' ? this.gpose : -1);
+  if (act >= 0) { this.lastPose = act; this.poseAnim = Math.min(1, this.poseAnim + dt * 6); } else this.poseAnim = Math.max(0, this.poseAnim - dt * 6);
   if (!grounded) { this.air += dt; this.rot += this.w * dt; }
   else {
     if (this.pose >= 0 && this.air > 0.15) { this.crash('Lepas trik sebelum mendarat!'); return; }
-    if (this.air > 0.45) this.landing();
+    if (this.air > 0.45 || (this.hopped && this.air > 0.2)) this.landing(); else if (this.air > 0.05) this.hopped = false;
     this.air = 0; this.rot = 0; this.tricksDone = [];
   }
   // wheelie / stoppie
@@ -251,11 +297,19 @@ Bike.prototype.step = function (dt, inp) {
     }
   }
 };
+Bike.prototype.endGround = function () {
+  const tr = TRICKS[this.gpose], t = this.gposeT, w = this.gposeW; this.gpose = -1; this.burnout = false;
+  if (tr.kind === 'burnout') { if (t > 1) this.award(Math.round(t * tr.pts), 'Burnout ' + t.toFixed(1) + 's', 'wheelie'); return; }
+  if (t > 0.6) this.award(Math.round(t * tr.pts + Math.min(w, t) * tr.pts), tr.name + (w > 0.5 ? ' Wheelie' : '') + ' ' + t.toFixed(1) + 's', 'wheelie');
+};
 Bike.prototype.landing = function () {
   const names = []; let pts = Math.round(this.air * 45);
   const flips = Math.floor((Math.abs(this.rot) + 0.55) / TAU);
-  if (flips > 0) { names.push((this.rot > 0 ? 'Backflip' : 'Frontflip') + (flips > 1 ? ' x' + flips : '')); pts += flips * 650; }
-  for (const t of this.tricksDone) { names.push(t); pts += 420; }
+  if (this.hopped) { names.push('Bunny Hop'); pts += 100; this.hopped = false; }
+  if (flips > 0) { names.push((flips === 2 ? 'Double ' : flips === 3 ? 'Triple ' : flips > 3 ? flips + 'x ' : '') + (this.rot > 0 ? 'Backflip' : 'Frontflip')); pts += flips * 650 + (flips > 1 ? flips * 300 : 0); }
+  const uniq = new Set(this.tricksDone);
+  for (const t of this.tricksDone) { names.push(TRICKS[t].name); pts += TRICKS[t].pts; }
+  if (uniq.size >= 2) { names.push('Multi-Trik x' + uniq.size); pts += uniq.size * 200; }
   if (this.air > 1.6) names.push('Big Air ' + this.air.toFixed(1) + 's');
   const rel = Math.abs(wrapA(this.a - Math.atan(this.T.slope(this.x))));
   if (rel < 0.2 && (flips || this.tricksDone.length)) { names.push('Perfect Landing'); pts += 150; }
@@ -271,7 +325,7 @@ Bike.prototype.award = function (pts, text, type) {
   this.events.push({ text, pts, type, combo: m });
 };
 Bike.prototype.crash = function (msg) {
-  this.crashed = true; this.crashT = this.spec.airbag ? 0.9 : 1.7; this.combo = 0; this.scrapeT = 0; this.pending = null; this.pose = -1; this.wheelieT = 0; this.stoppieT = 0; this.crashes++;
+  this.crashed = true; this.crashT = this.spec.airbag ? 0.9 : 1.7; this.combo = 0; this.scrapeT = 0; this.pending = null; this.pose = -1; this.gpose = -1; this.burnout = false; this.hopped = false; this.wheelieT = 0; this.stoppieT = 0; this.crashes++;
   const ca = Math.cos(this.a), sa = Math.sin(this.a);
   this.rider = { x: this.x + GEO.torso[0] * ca - GEO.torso[1] * sa, y: this.y + GEO.torso[0] * sa + GEO.torso[1] * ca, vx: this.vx * 0.8, vy: Math.abs(this.vy) * 0.3 + 3, a: this.a, w: 6 * (Math.random() < 0.5 ? -1 : 1) };
   this.events.push({ text: msg, pts: 0, type: 'crash' });
@@ -310,6 +364,6 @@ function aiControl(b) {
   return inp;
 }
 
-const api = { GROUPS: GT.GROUPS, badges: GT.badges, SURF_PHYS, windAt, TRACKS, TRAINING, POSES, GEO, Terrain, Bike, aiControl, hash, clamp, wrapA, rng };
+const api = { TRICKS, AIR_IDX, GROUND_IDX, GROUPS: GT.GROUPS, badges: GT.badges, SURF_PHYS, windAt, TRACKS, TRAINING, POSES, GEO, Terrain, Bike, aiControl, hash, clamp, wrapA, rng };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GameCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

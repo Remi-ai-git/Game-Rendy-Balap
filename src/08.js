@@ -23,6 +23,11 @@ function emitFx(b, dt) {
     const n = b.surf === 'snow' ? 1 : 3;
     for (let k = 0; k < n; k++) parts.push({ x: b.x - 0.6 + (Math.random() - 0.5) * 0.4, y: b.T.height(b.x - 0.6) + 0.15, vx: -b.vx * 0.15 + (Math.random() - 0.5) * 3, vy: 1.5 + Math.random() * 2.5 * Math.min(2, sp / 12), life: 0, max: 0.45 + Math.random() * 0.3, size: 0.05 + Math.random() * 0.08, col: b.surf === 'water' ? 'rgba(170,215,255,.9)' : b.surf === 'mud' ? '#3d2614' : '#ffffff', drop: true });
   }
+  if (b.burnout && parts.length < 340) {
+    const ca = Math.cos(b.a), sa = Math.sin(b.a), x = b.x - 0.62 * ca, y = b.y - 0.62 * sa - 0.6;
+    for (let k = 0; k < 3; k++) parts.push({ x: x + (Math.random() - 0.5) * 0.4, y: y + Math.random() * 0.2, vx: -1.5 - Math.random() * 2, vy: 0.6 + Math.random() * 1.4, life: 0, max: 1.1 + Math.random() * 0.8, size: 0.25 + Math.random() * 0.3, col: 'rgba(210,210,215,.75)' });
+    if (b.hid != null && Math.random() < 0.05) AU.noise(0.25, 0.12, 2200);
+  }
   if (b.turboOn && !b.crashed && parts.length < 300) {
     const ca = Math.cos(b.a), sa = Math.sin(b.a);
     for (let i = 0; i < 2; i++) parts.push({ x: b.x - 0.9 * ca + (Math.random() - 0.5) * 0.3, y: b.y - 0.9 * sa + (Math.random() - 0.2) * 0.4, vx: b.vx * 0.6, vy: (Math.random() - 0.5) * 0.6, life: 0, max: 0.35, size: 0.08 + Math.random() * 0.12, col: Math.random() < 0.5 ? '#6ef3ff' : '#ffffff', glow: true });

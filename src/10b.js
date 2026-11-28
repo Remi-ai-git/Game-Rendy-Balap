@@ -338,6 +338,8 @@ function drawBikeWorld(b, SX, SY, ppm, isFocus) {
     for (let k = 1; k < b.trail.length; k++) { ctx.strokeStyle = rgba(spec.build.paint.accent, k / b.trail.length * 0.8); ctx.lineWidth = (0.05 + 0.18 * k / b.trail.length) * ppm; ctx.beginPath(); ctx.moveTo(SX(b.trail[k - 1][0]), SY(b.trail[k - 1][1])); ctx.lineTo(SX(b.trail[k][0]), SY(b.trail[k][1])); ctx.stroke(); }
     ctx.restore();
   } else if (b.trail) b.trail.length = 0;
+  if (spec.special && !b.crashed) { const ax = SX(b.x), ay = SY(b.y + 0.4), ar = (1.6 + (b.turboOn ? 0.6 : 0) + 0.15 * Math.sin(T0 * 5)) * ppm, ag = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar); ag.addColorStop(0, `rgba(255,196,0,${b.turboOn ? 0.35 : 0.18})`); ag.addColorStop(1, 'rgba(255,196,0,0)'); ctx.fillStyle = ag; circ(ax, ay, ar); ctx.fill();
+    if (b.turboOn && parts.length < 320) parts.push({ x: b.x - 0.9 + Math.random() * 0.4, y: b.y + Math.random() * 0.8, vx: b.vx * 0.5, vy: Math.random() * 1.5, life: 0, max: 0.5, size: 0.06, col: '#ffd23f', glow: true }); }
   b.vc = b.vc || [0, 0]; for (let k = 0; k < 2; k++) b.vc[k] += (Math.min(0.13, b.comp[k] * 1.6) - b.vc[k]) * 0.35;
   ctx.save(); ctx.translate(SX(b.x), SY(b.y)); ctx.scale(ppm, -ppm); ctx.rotate(b.a);
   drawMoto(ctx, spec, { rot: b.wheelRot, comp: b.vc, heat: b.heat || 0, night, brake: b.braking, turbo: b.turboOn, t: T0 });

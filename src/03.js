@@ -4,7 +4,8 @@ const SOUNDS = {
   scifi: { t1: 'sine', t2: 'triangle', v2: 0.7, m2: 1.5, base: 180, k: 26, gk: 60, lp: 1400, lpg: 2000, vol: 1.1, vib: 18, vibR: 7 },
   twostroke: { t1: 'square', t2: 'sawtooth', v2: 0.8, m2: 0.5, base: 55, k: 13, gk: 45, lp: 700, lpg: 2600, vol: 0.9, am: true, amDiv: 2 },
   vtwin: { t1: 'sawtooth', t2: 'square', v2: 0.6, m2: 0.5, base: 32, k: 6, gk: 14, lp: 500, lpg: 900, vol: 1.3, am: true, amDiv: 1.5 },
-  turbine: { t1: 'sine', t2: 'sawtooth', v2: 0.35, m2: 1.51, base: 420, k: 40, gk: 120, lp: 2400, lpg: 2600, vol: 0.8, bp: true }
+  turbine: { t1: 'sine', t2: 'sawtooth', v2: 0.35, m2: 1.51, base: 420, k: 40, gk: 120, lp: 2400, lpg: 2600, vol: 0.8, bp: true },
+  rendy: { t1: 'sawtooth', t2: 'square', v2: 0.55, m2: 0.5, base: 85, k: 24, gk: 55, lp: 600, lpg: 2400, vol: 1.15, vib: 9, vibR: 5 }
 };
 const AU = {
   ctx: null, master: null, eng: [],

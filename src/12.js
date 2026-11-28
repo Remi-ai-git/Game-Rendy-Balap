@@ -61,7 +61,8 @@ function drawHUD(v, i) {
     if (b.scrapeT > 0.3) { hudText('🔥 SCRAPE ' + b.scrapeT.toFixed(1) + 's', cx, ly, 6 * u, '#ff9f0a', 'center'); ly += 7 * u; }
     if (b.wheelieT > 0.4) { hudText('WHEELIE ' + b.wheelieT.toFixed(1) + 's', cx, ly, 6 * u, '#34c759', 'center'); ly += 7 * u; }
     if (b.stoppieT > 0.3) { hudText('STOPPIE ' + b.stoppieT.toFixed(1) + 's', cx, ly, 6 * u, '#ff9f0a', 'center'); ly += 7 * u; }
-    if (b.pose >= 0) { hudText('★ ' + C.POSES[b.pose].toUpperCase(), cx, ly, 6 * u, '#ffd23f', 'center'); ly += 7 * u; }
+    if (b.pose >= 0) { hudText('★ ' + C.TRICKS[b.pose].name.toUpperCase() + (b.poseT >= 0.4 ? ' ✓' : ''), cx, ly, 6 * u, b.poseT >= 0.4 ? '#7cf29a' : '#ffd23f', 'center'); ly += 7 * u; }
+    if (b.gpose >= 0) { const tr = C.TRICKS[b.gpose]; hudText('🛞 ' + tr.name.toUpperCase() + ' ' + b.gposeT.toFixed(1) + 's' + (tr.kind === 'pose' && b.rC && !b.fC ? '  ×2' : ''), cx, ly, 5.6 * u, '#ff9f0a', 'center'); ly += 7 * u; }
     if (b.air > 0.7) { const fl = Math.abs(b.rot) / TAU; hudText('AIR ' + b.air.toFixed(1) + 's' + (fl > 0.5 ? '  ↻ ' + fl.toFixed(1) : ''), cx, ly, 4.6 * u, '#fff', 'center'); }
   }
   // popup

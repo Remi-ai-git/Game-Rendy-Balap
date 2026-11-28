@@ -45,7 +45,7 @@ function renderBikeTab(P, p) {
   const list = D.MODELS.filter(m => gar.brand === 'Semua' || (gar.brand === 'Dimiliki' ? ownsBike(p, m.id) : m.brand === gar.brand));
   const cvs = [];
   list.forEach(m => {
-    const own = ownsBike(p, m.id), b = document.createElement('button'); b.className = 'bcard' + (m.id === gar.preview ? ' on' : '');
+    const own = ownsBike(p, m.id), b = document.createElement('button'); b.className = 'bcard' + (m.id === gar.preview ? ' on' : '') + (m.cat === 'rendy' ? ' special' : '');
     b.innerHTML = `<canvas></canvas><b>${esc(m.brand)}</b><span>${esc(m.model)}</span><small>${D.CATS[m.cat]} • ${m.kmh} km/j</small><i class="${own ? 'own' : ''}">${p.bike === m.id ? '✓ Dipakai' : own ? 'Dimiliki' : '🪙 ' + fmtN(m.price)}</i>`;
     b.addEventListener('click', () => { gar.preview = m.id; gar.pending = null; renderGarage(); });
     grid.appendChild(b); cvs.push([b.querySelector('canvas'), m]);

@@ -21,6 +21,8 @@ function getInput(p) {
   if (!two) { gas = gas || K('ArrowUp') || K('KeyW'); brake = brake || K('ArrowDown') || K('KeyS'); back = back || K('ArrowLeft') || K('KeyA'); fwd = fwd || K('ArrowRight') || K('KeyD'); trick = trick || K('Space') || K('KeyF') || K('Enter'); turbo = turbo || K('ShiftLeft') || K('KeyE') || K('KeyN'); }
   else if (p === 0) { gas = gas || K('KeyW'); brake = brake || K('KeyS'); back = back || K('KeyA'); fwd = fwd || K('KeyD'); trick = trick || K('KeyF') || K('Space'); turbo = turbo || K('KeyE') || K('ShiftLeft'); }
   else { gas = gas || K('ArrowUp'); brake = brake || K('ArrowDown'); back = back || K('ArrowLeft'); fwd = fwd || K('ArrowRight'); trick = trick || K('Enter') || K('Slash'); turbo = turbo || K('ShiftRight') || K('Period'); }
-  return { gas: gas ? 1 : 0, brake: brake ? 1 : 0, lean: (fwd ? 1 : 0) - (back ? 1 : 0), trick, turbo };
+  let slot = t.slot != null ? t.slot : null;
+  if (!two) for (let k = 0; k < 4; k++) if (K('Digit' + (k + 1))) { slot = k; trick = true; }
+  return { gas: gas ? 1 : 0, brake: brake ? 1 : 0, lean: (fwd ? 1 : 0) - (back ? 1 : 0), trick, turbo, slot };
 }
 

@@ -128,8 +128,47 @@ NEW.forEach((r, i) => {
   TRACKS.push(t);
 });
 CLASSIC.forEach(t => { t.surfCol = t.sc; });
+// kota wisata dunia — landmark realistis & sederhana
+const CITY_BASE = { group: 'Kota Wisata Dunia', sky: ['#5aa3e0', '#e4f2fb'], haze: '#dce9f2', ground: ['#5d6068', '#22242a'], sc: '#6b6e76', surface: 'asphalt', hillAmp: 1.8, hillCount: 3, spacing: [18, 36], jumpH: [2.0, 4.0], feat: { jump: 4, table: 3, bump: 1 }, zones: [], props: [{ t: 'barrier', n: 2 }], decoSpace: 15, weather: 'none', sun: [0.75, 0.18], far: '#8a9aaa', mid: '#6a7a8a' };
+const CITIES = [
+  ['paris', 'Paris', 'Prancis', 'eiffel', '#6b5440', 'Menara Eiffel, jalan batu & kafe tepi Sungai Seine', { surface: 'cobble', sc: '#8a8580', deco: ['lamp', 'cafe', 'bench', 'tree'], water: '#5f7f90' }],
+  ['london', 'London', 'Inggris', 'bigben', '#c9b38a', 'Big Ben, London Eye & gerimis khas Inggris', { overcast: true, weather: 'rain', sky: ['#8a98a6', '#d6dde3'], haze: '#c8d0d6', deco: ['phonebox', 'lamp', 'bench', 'car'], water: '#5a6e7a', extra: 'londoneye' }],
+  ['newyork', 'New York', 'Amerika Serikat', 'liberty', '#6ea893', 'Patung Liberty, gedung pencakar langit & taksi kuning', { deco: ['car', 'lamp', 'bench'], water: '#4f7590', tall: true }],
+  ['roma', 'Roma', 'Italia', 'colosseum', '#c9a77c', 'Colosseum kuno & jalan batu Romawi', { surface: 'cobble', sc: '#9a8a76', deco: ['tree', 'cafe', 'lamp'], sky: ['#68b0e8', '#fbeedc'] }],
+  ['sydney', 'Sydney', 'Australia', 'opera', '#f2efe6', 'Gedung Opera, Harbour Bridge & pelabuhan biru', { deco: ['palm', 'bench', 'lamp'], water: '#2f78b0', extra: 'harbourbridge' }],
+  ['rio', 'Rio de Janeiro', 'Brasil', 'christ', '#e8e4dc', 'Cristo Redentor di puncak bukit & pantai Copacabana', { surface: 'sand', sc: '#f4e2b4', ground: ['#efd394', '#b38b4f'], deco: ['palm', 'umbrella', 'palm'], water: '#2a8fc0', extra: 'sugarloaf', zones: [{ t: 'water', n: 2, len: [8, 12] }] }],
+  ['istanbul', 'Istanbul', 'Turki', 'mosque', '#d8d2c4', 'Kubah & menara masjid di tepi Selat Bosphorus', { deco: ['lamp', 'cafe', 'tree'], water: '#3f6f9a', sky: ['#6fa8d8', '#f6e6d2'] }],
+  ['agra', 'Agra', 'India', 'tajmahal', '#f4f1ea', 'Taj Mahal putih & taman dengan kolam pantul', { surface: 'grass', sc: '#6f9a46', grassTop: '#86c34a', ground: ['#7a5a3a', '#2f2010'], deco: ['tree', 'bench', 'tree'], zones: [{ t: 'water', n: 2, len: [8, 12] }], sky: ['#8ab8d8', '#f6ecd8'] }],
+  ['beijing', 'Tembok Besar', 'Beijing, Tiongkok', 'greatwall', '#8a7a62', 'Tembok Besar meliuk di pegunungan hijau', { surface: 'dirt', sc: '#9b7a52', ground: ['#7a5a3a', '#2f2010'], grassTop: '#6c9a3e', hillAmp: 5, deco: ['tree', 'lantern', 'stone'] }],
+  ['singapura', 'Singapura', 'Singapura', 'mbs', '#cfd6dc', 'Marina Bay Sands, Merlion & taman kota', { deco: ['palm', 'lamp', 'bench'], water: '#2f6f9a', tall: true }],
+  ['kualalumpur', 'Kuala Lumpur', 'Malaysia', 'petronas', '#c0c7cf', 'Menara Kembar Petronas & jalan layang', { deco: ['palm', 'lamp', 'car'], tall: true }],
+  ['bangkok', 'Bangkok', 'Thailand', 'watarun', '#e6d7bf', 'Wat Arun di tepi Sungai Chao Phraya', { deco: ['palm', 'lantern', 'car'], water: '#6a7f6a', sky: ['#78b4e0', '#fbe9cf'] }],
+  ['barcelona', 'Barcelona', 'Spanyol', 'sagrada', '#b8a688', 'Menara-menara Sagrada Família & pohon palem', { deco: ['palm', 'cafe', 'bench'], sky: ['#4fa3ea', '#f3eede'] }],
+  ['sanfrancisco', 'San Francisco', 'Amerika Serikat', 'goldengate', '#c0362c', 'Golden Gate berkabut & jalan menanjak super curam', { hillAmp: 7, fog: 0.22, deco: ['car', 'lamp', 'tree'], water: '#4a7088' }],
+  ['venesia', 'Venesia', 'Italia', 'venice', '#b0603a', 'Kanal, gondola & menara lonceng San Marco', { surface: 'cobble', sc: '#a89880', deco: ['lamp', 'cafe', 'boat'], water: '#3f7f86', zones: [{ t: 'water', n: 4, len: [6, 10] }] }],
+  ['santorini', 'Santorini', 'Yunani', 'santorini', '#f6f6f2', 'Rumah putih berkubah biru di tebing Laut Aegea', { surface: 'rock', sc: '#c8b8a0', ground: ['#9a8270', '#3a2a20'], hillAmp: 4, deco: ['umbrella', 'bench', 'windmill'], water: '#1f6fb0', sky: ['#3f9ae8', '#e8f6ff'] }],
+  ['moskwa', 'Moskwa', 'Rusia', 'stbasil', '#c0392b', 'Kubah warna-warni Katedral St. Basil di musim salju', { surface: 'snow', sc: '#ffffff', ground: ['#e9f1f8', '#9fb2c4'], weather: 'snow', zones: [{ t: 'ice', n: 2, len: [8, 12] }], deco: ['snowpine', 'lamp', 'bench'], sky: ['#9fb8d0', '#eef3f8'] }],
+  ['seoul', 'Seoul', 'Korea Selatan', 'nseoul', '#e8e8e8', 'N Seoul Tower di atas bukit & daun musim gugur', { weather: 'leaves', deco: ['autumn', 'lamp', 'car'], tall: true }],
+  ['pisa', 'Pisa', 'Italia', 'pisa', '#efe8dc', 'Menara Miring Pisa & lapangan rumput Piazza', { surface: 'grass', sc: '#6f9a46', grassTop: '#86c34a', ground: ['#7a5a3a', '#2f2010'], deco: ['tree', 'bench', 'lamp'] }],
+  ['athena', 'Athena', 'Yunani', 'parthenon', '#e0d6c2', 'Parthenon di atas bukit Akropolis', { surface: 'rock', sc: '#c8b8a0', ground: ['#a89070', '#4a3a28'], hillAmp: 3.5, deco: ['tree', 'stone'], sky: ['#4fa3ea', '#f6ead2'] }],
+  ['machupicchu', 'Machu Picchu', 'Peru', 'machupicchu', '#8a8a80', 'Reruntuhan Inca di antara puncak berkabut', { surface: 'grass', sc: '#5f8f3a', grassTop: '#79b043', ground: ['#6d4a2a', '#2c1e10'], hillAmp: 6, fog: 0.25, deco: ['stone', 'tree'], feat: { bump: 3, jump: 2, table: 2 } }],
+  ['capetown', 'Cape Town', 'Afrika Selatan', 'tablemountain', '#7a7268', 'Table Mountain beralas awan & angin laut', { wind: 2.5, deco: ['palm', 'car', 'bench'], water: '#2f78b0' }],
+  ['lasvegas', 'Las Vegas', 'Amerika Serikat', 'vegas', '#ff2d95', 'Neon The Strip, papan Welcome & boost pad', { night: true, sky: ['#05030f', '#2a1a4a'], haze: '#3a2a5a', zones: [{ t: 'boost', n: 3, len: [6, 8] }], deco: ['neon', 'car', 'palm'] }],
+  ['kairo', 'Kairo', 'Mesir', 'giza', '#d9a868', 'Piramida Giza, Sphinx & gurun di tepi kota', { surface: 'sand', sc: '#f3c98e', ground: ['#e7b878', '#a2703a'], deco: ['camel', 'palm', 'rock'], sky: ['#6aa8e0', '#fbe6c0'], wind: 1.5 }]
+];
+CITIES.forEach((c, i) => {
+  const o = c[6] || {}, t = Object.assign({}, CITY_BASE, { id: c[0], name: c[1], region: c[2], uniq: c[5], seed: 7000 + i * 31, length: 860 + (i * 113) % 420 }, o);
+  t.scene = [{ t: 'hills', d: 0, col: '#8fa3b5', amp: 50 }, { t: 'skyline', d: 0.04, col: t.night ? '#14122e' : (o.tall ? '#8f9eae' : '#a8b4c0'), neon: !!t.night }];
+  if (o.water) t.scene.push({ t: 'water', d: 0.25, col: o.water, col2: o.water });
+  t.scene.push({ t: 'struct', d: 0.14, kind: c[3], col: c[4], big: true });
+  if (o.extra) t.scene.push({ t: 'struct', d: 0.2, kind: o.extra, col: c[4], big: true, off: 0.5 });
+  t.scene.push({ t: 'trees', d: 0.75, kind: t.surface === 'snow' ? 'pine' : 'round', col: t.surface === 'snow' ? '#5f7d86' : '#3f6b3a' });
+  t.surfCol = t.sc; t.landmark = 'scene'; delete t.water; delete t.extra; delete t.tall;
+  TRACKS.push(t);
+});
+
 // varian Malam & Hujan (tata letak lintasan berbeda)
-const VAR_NIGHT = ['sentul', 'kuta', 'bromo', 'duri', 'toba', 'sahara', 'salju', 'tegallalang', 'borobudur', 'rajaampat', 'komodo', 'tambang', 'priok', 'mandalika', 'fuji', 'himalaya', 'dubai', 'serengeti', 'grandcanyon', 'uyuni', 'trampolin', 'mars', 'blackforest', 'belanda'];
+const VAR_NIGHT = ['paris', 'newyork', 'singapura', 'sydney', 'kualalumpur', 'seoul', 'sentul', 'kuta', 'bromo', 'duri', 'toba', 'sahara', 'salju', 'tegallalang', 'borobudur', 'rajaampat', 'komodo', 'tambang', 'priok', 'mandalika', 'fuji', 'himalaya', 'dubai', 'serengeti', 'grandcanyon', 'uyuni', 'trampolin', 'mars', 'blackforest', 'belanda'];
 const VAR_RAIN = ['sentul', 'toba', 'mandalika', 'borobudur', 'fuji', 'blackforest', 'grandcanyon', 'mangunan', 'labuanbajo', 'serengeti', 'erzberg', 'belanda'];
 const base = TRACKS.slice();
 VAR_NIGHT.forEach((id, i) => { const b = base.find(t => t.id === id); if (!b) return; const t = JSON.parse(JSON.stringify(b));
@@ -145,7 +184,7 @@ VAR_RAIN.forEach((id, i) => { const b = base.find(t => t.id === id); if (!b) ret
 const TRAINING = { id: 'training', group: 'Training', name: 'Training Land', region: 'Area bebas freestyle', uniq: 'Mega ramp, halfpipe, trampolin & bukit untuk terbang', length: 3200, seed: 2026, gravity: 9.8, surface: 'grass', surfCol: '#79b043', sc: '#79b043',
   hillAmp: 7.0, hillCount: 6, spacing: [25, 55], jumpH: [3, 6], feat: { mega: 3, jump: 3, valley: 3, bump: 2, table: 1 }, zones: [{ t: 'bounce', n: 4, len: [4, 6] }, { t: 'boost', n: 3, len: [6, 8] }], props: [],
   sky: ['#ff6e5a', '#ffc58a'], haze: '#ffcfa4', far: '#8a5a7a', mid: '#4f7a4a', ground: ['#5c7d34', '#2a3a17'], grassTop: '#8fc653', landmark: 'balloons', weather: 'none', deco: ['tree', 'cone', 'sign', 'tree', 'ramp'], decoSpace: 18, training: true, sun: [0.78, 0.35], sunset: true };
-const GROUPS = ['Semua', 'Indonesia', 'Asia', 'Eropa', 'Amerika', 'Afrika & Timur Tengah', 'Ekstrem (fiksi)', 'Luar Angkasa'];
+const GROUPS = ['Semua', 'Kota Wisata Dunia', 'Indonesia', 'Asia', 'Eropa', 'Amerika', 'Afrika & Timur Tengah', 'Ekstrem (fiksi)', 'Luar Angkasa'];
 function badges(t) {
   const b = [];
   if (t.gravity < 9) b.push('🪐 Gravitasi ' + (t.gravity / 9.8).toFixed(2) + 'x'); else if (t.gravity > 10) b.push('🏋 Gravitasi ' + (t.gravity / 9.8).toFixed(1) + 'x');
@@ -160,6 +199,7 @@ function badges(t) {
   if ((t.props || []).length) b.push('🪵 Rintangan');
   return b;
 }
+TRACKS.forEach(t => { if (!(t.gravity > 0)) t.gravity = 9.8; });
 const api = { TRACKS, TRAINING, GROUPS, badges };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GameTracks = api;
 })(typeof window !== 'undefined' ? window : globalThis);

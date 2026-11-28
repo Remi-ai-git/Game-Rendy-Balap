@@ -30,6 +30,7 @@ function frame(now) {
     if (!race.demo && !race.over) race.humans.forEach((b, i) => { AU.updEngine(i, Math.hypot(b.vx, b.vy) * (b.turboOn ? 1.25 : 1), b.crashed ? 0 : b.gas, true, b.spec.sound); AU.scrape(i, b.scraping ? Math.min(1, Math.abs(b.scrapeVt || 0) / 12) : 0); });
     if (race.mode === 'training') { const b = race.humans[0]; if (b.score > (save.bestTrain || 0)) { save.bestTrain = b.score; if (!race._svT || T0 - race._svT > 3) { race._svT = T0; persist(); } } }
   }
+  if (race && !race.demo) updateStrip(false);
   if (toastMsg) { toastMsg.life -= dt; if (toastMsg.life <= 0) toastMsg = null; }
   render();
   requestAnimationFrame(frame);

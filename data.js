@@ -4,10 +4,11 @@
 'use strict';
 const CATS = {
   pit: 'Pit / Mini', light: 'Light e-Dirt', mx: 'Motocross', enduro: 'Enduro', trial: 'Trial',
-  smoto: 'Supermoto / Street', moped: 'E-Moped', scooter: 'Skuter', sport: 'Sport', utility: 'Utility 2WD'
+  rendy: '★ Rendy Moto Signature', smoto: 'Supermoto / Street', moped: 'E-Moped', scooter: 'Skuter', sport: 'Sport', utility: 'Utility 2WD'
 };
 // id, merek, model, kategori, top km/j, akselerasi(1-10), handling(1-10), grip(1-10), harga koin, warna pabrik
 const RAW = [
+  ['rendy-moto', 'Rendy Moto', 'RM-1 Signature', 'rendy', 240, 12, 12, 12, 250000, '#0b0b0d'],
   ['sr-hyper', 'Sur-Ron', 'Hyper Bee', 'pit', 50, 5, 9, 6, 3000, '#ffcc00'],
   ['sr-lbs', 'Sur-Ron', 'Light Bee S', 'light', 65, 6, 8, 6, 6000, '#34c759'],
   ['sr-lbx', 'Sur-Ron', 'Light Bee X', 'light', 76, 7, 8, 7, 0, '#0a84ff'],
@@ -129,7 +130,32 @@ const RAW = [
   ['al-n3', 'Alva', 'N3', 'scooter', 70, 5, 7, 6, 8000, '#ff9f0a'],
   ['un-t1800', 'United', 'T1800', 'scooter', 75, 5, 6, 6, 7000, '#5e5ce6'],
   ['rmx-hover', 'RMX', 'Hover Concept (fiksi)', 'sport', 200, 10, 10, 10, 250000, '#64d2ff'],
-  ['rmx-monster', 'RMX', 'Monster Mud (fiksi)', 'utility', 90, 9, 6, 10, 80000, '#34c759']
+  ['rmx-monster', 'RMX', 'Monster Mud (fiksi)', 'utility', 90, 9, 6, 10, 80000, '#34c759'],
+  ['rmx-fsp', 'RMX', 'Freestyle Pro (fiksi)', 'light', 110, 9, 11, 9, 60000, '#ff5a1f'],
+  ['s73-zx', 'Super73', 'ZX', 'moped', 45, 5, 6, 7, 7000, '#2c2c2e'],
+  ['s73-zmiami', 'Super73', 'Z Miami', 'moped', 45, 4, 6, 7, 6000, '#5ac8fa'],
+  ['cake-kalkand', 'CAKE', 'Kalk&', 'smoto', 90, 7, 8, 7, 22000, '#e8e4d8'],
+  ['ev-6061', 'Evoke', '6061', 'smoto', 230, 10, 6, 8, 60000, '#3a3a3c'],
+  ['vg-tsultra', 'Verge', 'TS Ultra', 'smoto', 200, 10, 6, 9, 90000, '#1c1c1e'],
+  ['lw-s2mul', 'LiveWire', 'S2 Mulholland', 'smoto', 160, 10, 6, 8, 58000, '#2c2c2e'],
+  ['ola-roadpro', 'Ola', 'Roadster Pro', 'sport', 194, 10, 6, 8, 45000, '#ff9f0a'],
+  ['uv-f99', 'Ultraviolette', 'F99 (konsep balap)', 'sport', 265, 10, 6, 9, 120000, '#ffcc00'],
+  ['tx-ukkos', 'Tromox', 'Ukko S', 'light', 100, 8, 7, 7, 15000, '#2c2c2e'],
+  ['ion-m1s', 'ION Mobility', 'M1-S', 'smoto', 95, 6, 6, 7, 14000, '#0a84ff'],
+  ['sg-xyber', 'Segway', 'Xyber', 'moped', 45, 5, 6, 7, 8000, '#2f2f2f'],
+  ['sg-e300se', 'Segway', 'E300SE', 'scooter', 100, 6, 6, 7, 14000, '#2f2f2f'],
+  ['pi-one', 'Piaggio', '1 Active', 'scooter', 60, 4, 7, 6, 9000, '#f2f2f7'],
+  ['pe-eludix', 'Peugeot', 'e-Ludix', 'scooter', 45, 4, 7, 6, 7000, '#0a84ff'],
+  ['hd-benly', 'Honda', 'Benly e:', 'scooter', 60, 4, 6, 7, 9000, '#d0021b'],
+  ['hd-mcompacto', 'Honda', 'Motocompacto', 'scooter', 24, 2, 8, 5, 2500, '#f2f2f7'],
+  ['sz-eburgman', 'Suzuki', 'e-Burgman', 'scooter', 60, 4, 6, 7, 10000, '#1f3a93'],
+  ['ym-emf', 'Yamaha', 'EMF', 'scooter', 100, 6, 6, 7, 15000, '#2c2c2e'],
+  ['tm-muvi', 'Torrot', 'Muvi', 'scooter', 45, 4, 7, 6, 6000, '#30d158'],
+  ['hw-ek3', 'Horwin', 'EK3', 'scooter', 90, 6, 6, 6, 12000, '#ff9500'],
+  ['niu-ngt', 'NIU', 'NGT', 'scooter', 70, 5, 7, 6, 9000, '#ff3b30'],
+  ['pt-foxs', 'Polytron', 'Fox-S', 'scooter', 70, 5, 6, 6, 7000, '#f2f2f7'],
+  ['hq-vektorr', 'Husqvarna', 'Vektorr (konsep)', 'scooter', 45, 4, 7, 6, 8000, '#f2f2f7'],
+  ['kw-elektrode', 'Kawasaki', 'Elektrode', 'pit', 16, 2, 9, 6, 2000, '#4cd964']
 ];
 const MODELS = RAW.map(r => ({ id: r[0], brand: r[1], model: r[2], name: r[1] + ' ' + r[2], cat: r[3], kmh: r[4], acc: r[5], hand: r[6], grp: r[7], price: r[8], color: r[9] }));
 const BRANDS = Array.from(new Set(MODELS.map(m => m.brand)));
@@ -228,7 +254,8 @@ const PARTS = {
     { id: 'scifi', name: 'Futuristik', cost: 1500, desc: 'Suara pesawat luar angkasa.' },
     { id: 'twostroke', name: 'Brap 2-Tak', cost: 1500, desc: 'Suara trail bensin klasik.' },
     { id: 'vtwin', name: 'V-Twin', cost: 2000, desc: 'Suara moge berat.' },
-    { id: 'turbine', name: 'Turbin Jet', cost: 3000, desc: 'Desing turbin jet.' }
+    { id: 'turbine', name: 'Turbin Jet', cost: 3000, desc: 'Desing turbin jet.' },
+    { id: 'rendy', name: 'Rendy Signature', cost: 50000, desc: 'Suara khas Rendy Moto: dengung listrik ganda + gemuruh.' }
   ] },
   rim: { name: 'Velg', items: [
     { id: 'spoke', name: 'Jari-jari', cost: 0, desc: 'Velg jari-jari klasik.' },
@@ -253,12 +280,15 @@ const EXTRAS = [
   { id: 'rocket', name: 'Roket Kembar', cost: 8000, desc: 'Dua roket: api saat turbo & turbo +15%.' },
   { id: 'wings', name: 'Sayap Stunt', cost: 3500, desc: 'Sayap kecil: melayang sedikit lebih lama.' }
 ];
-const DECALS = [['none', 'Polos'], ['stripes', 'Racing Stripe'], ['flames', 'Api'], ['camo', 'Loreng'], ['checker', 'Catur'], ['bolt', 'Petir'], ['split', 'Dua Warna'], ['batik', 'Batik Parang']];
+const DECALS = [['rendy', 'Rendy Signature'], ['none', 'Polos'], ['stripes', 'Racing Stripe'], ['flames', 'Api'], ['camo', 'Loreng'], ['checker', 'Catur'], ['bolt', 'Petir'], ['split', 'Dua Warna'], ['batik', 'Batik Parang']];
 const FORKS = [['gold', '#d4a017'], ['black', '#2a2a2a'], ['chrome', '#d9dde2'], ['blue', '#1e6fd9'], ['red', '#d0021b'], ['orange', '#ff7a00']];
 const PALETTE = ['#ff3b30', '#ff6a00', '#ff9500', '#ffcc00', '#d4e157', '#34c759', '#00a86b', '#00c7be', '#64d2ff', '#0a84ff', '#1f3a93', '#5e5ce6', '#bf5af2', '#ff2d55', '#ff8fab', '#8d6e63', '#f2f2f7', '#aeaeb2', '#636366', '#2c2c2e', '#111111'];
 
 function stockTire(cat) { return cat === 'smoto' || cat === 'scooter' || cat === 'sport' ? 'street' : cat === 'moped' ? 'fat' : 'std'; }
 function defaultBuild(m) {
+  if (m.cat === 'rendy') return { tire: 'knobby', susp: 'kyb', batt: 'gph', ctrl: 'hyper', gear: 'std', brake: 'p4', motor: 'dual', frame: 'carbon', aero: 'wing', gyro: 'agyro', chip: 'std', regen: 'l2', booster: 'plasma', sound: 'rendy', rim: 'led',
+    extras: { scrape: true, plate: true, hguard: true, lightbar: true, neon: true, trail: true, magnet: true, airbag: true },
+    paint: { body: '#0b0b0d', accent: '#ffc400', frame: '#ffc400', rim: '#ffc400', seat: '#1a1a1a', fork: 'gold', jersey: '#0b0b0d', pants: '#1a1a1a', helmet: '#ffc400' }, decal: 'rendy', number: 1 };
   return {
     tire: stockTire(m.cat), susp: 'std', batt: 'std', ctrl: 'stock', gear: 'std', brake: 'std', motor: 'stock', frame: 'steel', aero: 'none', gyro: 'none', chip: 'std', regen: 'none', booster: 'none', sound: 'electric', rim: m.cat === 'scooter' || m.cat === 'sport' || m.cat === 'smoto' ? 'mag' : 'spoke',
     extras: { scrape: false, plate: true },
@@ -282,12 +312,14 @@ function buildSpec(modelId, build) {
   if (cat === 'scooter' || cat === 'sport') { leanAir -= 1.2; }
   const mo = partItem('motor', b.motor), fr = partItem('frame', b.frame), ae = partItem('aero', b.aero), gy = partItem('gyro', b.gyro), ch = partItem('chip', b.chip), rg = partItem('regen', b.regen), bo = partItem('booster', b.booster);
   vmax *= mo.v * ae.v * ch.v; accel *= mo.a * fr.a * ch.a; leanAir += fr.hand + gy.air; leanG += fr.hand * 0.3;
+  const RM = cat === 'rendy';
+  if (RM) { vmax *= 1.06; accel *= 1.1; leanAir += 1.2; }
   return {
-    drag: ae.drag, airDamp: gy.damp, turboDrain: ch.drain, turboRegen: ch.regen, brakeRegen: rg.rg, turboPow: bo.pow * (b.extras.rocket ? 1.15 : 1),
-    magnet: !!b.extras.magnet, airbag: !!b.extras.airbag, lift: b.extras.wings ? 0.9 : 0, sound: b.sound || 'electric',
+    drag: ae.drag * (RM ? 0.85 : 1), airDamp: gy.damp, turboDrain: ch.drain, turboRegen: ch.regen, brakeRegen: rg.rg, turboPow: bo.pow * (b.extras.rocket ? 1.15 : 1) * (RM ? 1.2 : 1),
+    magnet: !!b.extras.magnet || RM, airbag: !!b.extras.airbag || RM, special: RM, lift: b.extras.wings ? 0.9 : 0, sound: b.sound || 'electric',
     id: m.id, name: m.name, brand: m.brand, model: m.model, cat, price: m.price, color: b.paint.body,
-    vmax, accel, brake: (8 + m.acc * 0.4) * br.b, leanAir, leanG, grip: 0.92 + m.grp * 0.025,
-    tire: b.tire, turboCap: ba.cap, suspTol: su.tol + fr.tol + (b.extras.bash ? 0.1 : 0), suspK: su.k, drive2: cat === 'utility' || !!mo.drive2,
+    vmax, accel, brake: (8 + m.acc * 0.4) * br.b, leanAir, leanG, grip: 0.92 + m.grp * 0.025 + (RM ? 0.05 : 0),
+    tire: b.tire, turboCap: ba.cap, suspTol: su.tol + fr.tol + (b.extras.bash ? 0.1 : 0) + (RM ? 0.4 : 0), suspK: su.k, drive2: cat === 'utility' || !!mo.drive2,
     scrape: !!b.extras.scrape, build: b, kmh: Math.round(vmax * 3.6)
   };
 }
