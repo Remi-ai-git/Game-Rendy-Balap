@@ -2,7 +2,7 @@
   "name": "RENDY MOTO X — Freestyle & Racing",
   "short_name": "Rendy Moto X",
   "description": "Game balap motor listrik freestyle & wheelie: 10 lokasi, lawan komputer atau 2 pemain, Training Land.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
